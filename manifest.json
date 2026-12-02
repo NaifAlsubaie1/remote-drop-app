@@ -1,0 +1,20 @@
+{
+  "name": "مرسال الريموت — Antigravity Remote Drop",
+  "short_name": "مرسال الريموت",
+  "description": "رفع ومزامنة الملفات السريعة مباشرة إلى Antigravity Remote عبر GitHub",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F7FA",
+  "theme_color": "#1D4ED8",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
