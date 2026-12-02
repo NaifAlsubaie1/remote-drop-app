@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مرسال الريموت" />
+  <title>مرسال الريموت — Antigravity Remote Drop</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #EEF2F7;
+      --border: #DCE2EC;
+      --border-strong: #C3CDDD;
+      --ink: #111827;
+      --ink-secondary: #4B5565;
+      --ink-muted: #6B7280;
+      --primary: #1D4ED8;
+      --primary-hover: #1E40AF;
+      --primary-soft: #EFF4FF;
+      --ok: #0F766E;
+      --ok-soft: #ECFDF5;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --err: #B91C1C;
+      --err-soft: #FEF2F2;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --font-ar: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+      --font-mono: 'IBM Plex Mono', Consolas, monospace;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ar);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      direction: ltr;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .conn-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9CA3AF;
+    }
+    .conn-pill.connected {
+      border-color: #A7F3D0;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .conn-pill.connected .dot { background: #10B981; }
+    .conn-pill.disconnected {
+      border-color: #FDE68A;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+    .conn-pill.disconnected .dot { background: #F59E0B; }
+
+    /* Desktop Tabs */
+    .desktop-nav {
+      max-width: 760px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-ar);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 16px calc(88px + var(--safe-bottom));
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .panel-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Local Companion Banner */
+    .local-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .local-bar.show { display: flex; }
+    .local-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Folder Chips */
+    .folder-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .folder-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-left: 4px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      cursor: pointer;
+      direction: ltr;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .folder-custom {
+      width: 150px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      direction: ltr;
+      outline: none;
+    }
+    .folder-custom:focus { border-color: var(--primary); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: #FAFCFF;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .dropzone-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .dropzone h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .dropzone p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .dropzone .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Queue list */
+    .queue-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .q-name {
+      font-weight: 600;
+      font-size: 14px;
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ext-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .ext-badge.pdf { background: #FEE2E2; color: #991B1B; }
+    .ext-badge.doc { background: #DBEAFE; color: #1E40AF; }
+    .ext-badge.img { background: #E0E7FF; color: #3730A3; }
+    .ext-badge.zip { background: #FEF3C7; color: #92400E; }
+
+    .q-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      direction: ltr;
+      flex-shrink: 0;
+    }
+    .q-bar-wrap {
+      margin-top: 9px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .q-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.15s ease;
+    }
+    .q-bar.done { background: var(--ok); }
+    .q-bar.error { background: var(--err); }
+    .q-status {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-status.done { color: var(--ok); font-weight: 600; }
+    .q-status.error { color: var(--err); font-weight: 600; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: var(--font-ar);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn-ok { background: var(--ok); color: #FFFFFF; }
+    .btn-danger { background: var(--err-soft); border-color: #FECACA; color: var(--err); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: var(--radius-sm); }
+    .btn-block { width: 100%; }
+
+    .action-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Post-upload Handoff Box */
+    .handoff-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--ok-soft);
+      border: 1px solid #A7F3D0;
+    }
+    .handoff-box.show { display: block; }
+    .handoff-title {
+      font-weight: 700;
+      color: var(--ok);
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+    .handoff-prompt {
+      background: #FFFFFF;
+      border: 1px solid #D1FAE5;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+
+    /* Explorer */
+    .explorer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      direction: ltr;
+    }
+    .crumb {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .crumb:hover { border-color: var(--primary); color: var(--primary); }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .file-row:last-child { border-bottom: none; }
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+      flex: 1;
+    }
+    .file-name {
+      font-size: 14px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+    .file-size {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      direction: ltr;
+      white-space: nowrap;
+    }
+    .file-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Forms */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      direction: ltr;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.info { background: var(--primary-soft); border: 1px solid #BFDBFE; color: #1E3A8A; }
+    .alert.ok { background: var(--ok-soft); border: 1px solid #A7F3D0; color: var(--ok); }
+    .alert.err { background: var(--err-soft); border: 1px solid #FECACA; color: var(--err); }
+    .alert.warn { background: var(--warn-soft); border: 1px solid #FDE68A; color: var(--warn); }
+
+    .steps-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+    .steps-box ol { margin: 8px 0 0; padding-right: 20px; }
+    .steps-box li { margin-bottom: 6px; }
+
+    /* Bottom Mobile Bar */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      z-index: 40;
+      gap: 8px;
+    }
+    .mobile-nav .nav-btn {
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 6px;
+      font-size: 12px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+    }
+    .mobile-nav .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: flex; }
+      .brand-sub { max-width: 140px; }
+      .panel { padding: 15px; }
+      .dropzone { padding: 28px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="مرسال الريموت" />
+        <div>
+          <div class="brand-title">مرسال الريموت</div>
+          <div class="brand-sub" id="repoSubtitle">غير مربوط بمستودع بعد</div>
+        </div>
+      </div>
+      <button class="conn-pill disconnected" id="connPill" onclick="switchTab('settings')">
+        <span class="dot"></span>
+        <span id="connText">إعداد الربط</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" aria-label="التنقل">
+    <button class="nav-btn active" data-tab="upload" onclick="switchTab('upload')">رفع ملفات للريموت</button>
+    <button class="nav-btn" data-tab="files" onclick="switchTab('files')">ملفات الريموت</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">الإعدادات والربط</button>
+  </nav>
+
+  <main>
+    <!-- Local Companion Status Banner (only visible when opened via localhost daemon) -->
+    <div class="local-bar" id="localBar">
+      <div>
+        <strong>مجلد المزامنة التلقائي شغّال:</strong>
+        <span id="localInboxPath" style="font-family: var(--font-mono); direction: ltr; display: inline-block;">Inbox/</span>
+      </div>
+      <div class="local-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openLocalFolder('inbox')">فتح مجلد Inbox</button>
+        <button class="btn btn-secondary btn-sm" onclick="triggerLocalPull()">سحب نتائج الريموت الآن</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: UPLOAD -->
+    <section class="view active" id="view-upload">
+      <div class="alert warn" id="needSetupAlert">
+        لم يتم ربط حساب GitHub بعد. اضغط على <strong>الإعدادات والربط</strong> لإدخال الـ Token مرة واحدة (تأخذ دقيقة).
+      </div>
+
+      <div class="panel">
+        <div class="folder-row">
+          <span class="folder-label">المجلد المستهدف:</span>
+          <button class="chip active" data-folder="inbox" onclick="selectFolder('inbox', this)">inbox</button>
+          <button class="chip" data-folder="pdfs" onclick="selectFolder('pdfs', this)">pdfs</button>
+          <button class="chip" data-folder="cos370" onclick="selectFolder('cos370', this)">cos370</button>
+          <button class="chip" data-folder="cos372" onclick="selectFolder('cos372', this)">cos372</button>
+          <input type="text" class="folder-custom" id="customFolder" placeholder="مجلد آخر..." oninput="onCustomFolderInput(this.value)" />
+        </div>
+
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h2>اسحب ملفاتك هنا أو اضغط للاختيار</h2>
+          <p>PDF، Word، PowerPoint، صور، كود، أو ZIP — تترفع مباشرة للريموت</p>
+          <div class="hint">يدعم ملفات حتى 100 MB للملف الواحد • رفع متعدد دفعة واحدة</div>
+          <input type="file" id="fileInput" multiple hidden />
+        </div>
+
+        <div class="queue-list" id="queueList"></div>
+
+        <div class="action-row" id="uploadActions" style="display:none;">
+          <button class="btn btn-primary" id="startUploadBtn" onclick="startUpload()">رفع الملفات المحددة الآن</button>
+          <button class="btn btn-secondary" onclick="clearQueue()">مسح القائمة</button>
+        </div>
+
+        <div class="handoff-box" id="handoffBox">
+          <div class="handoff-title">تم الرفع بنجاح — ملفاتك جاهزة الآن في Antigravity Remote</div>
+          <div class="handoff-prompt" id="handoffPrompt"></div>
+          <div class="action-row" style="margin-top:0;">
+            <button class="btn btn-ok btn-sm" onclick="copyHandoffPrompt()">نسخ الرسالة للريموت</button>
+            <a class="btn btn-secondary btn-sm" href="https://antigravity.google.com" target="_blank" rel="noopener">فتح Antigravity Remote</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FILES EXPLORER -->
+    <section class="view" id="view-files">
+      <div class="panel">
+        <div class="explorer-bar">
+          <div class="breadcrumbs" id="breadcrumbs"></div>
+          <button class="btn btn-secondary btn-sm" onclick="loadFiles(currentDir)">تحديث القائمة</button>
+        </div>
+        <div class="alert err" id="filesErr"></div>
+        <div id="filesContainer">
+          <div class="empty-state">اضغط "تحديث القائمة" بعد ربط حساب GitHub لعرض ملفات الريموت.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS & SETUP -->
+    <section class="view" id="view-settings">
+      <div class="panel">
+        <h3 class="panel-title">الربط الآمن مع GitHub (مرة واحدة فقط)</h3>
+        <p class="panel-desc">التطبيق يتصل مباشرة بـ GitHub API من جهازك. رمز الدخول (Token) يُحفظ محلياً على جهازك فقط ولا يُرسل لأي طرف ثالث.</p>
+
+        <div class="steps-box">
+          <strong>طريقة الحصول على Token في 30 ثانية:</strong>
+          <ol>
+            <li>اضغط الزر التالي لفتح صفحة إنشاء Token في GitHub (الصلاحيات جاهزة تلقائياً):<br/>
+              <a class="btn btn-secondary btn-sm" style="margin-top:6px;" href="https://github.com/settings/tokens/new?description=Antigravity-Remote-Drop&scopes=repo" target="_blank" rel="noopener">إنشاء GitHub Token جاهز ↗</a>
+            </li>
+            <li>انزل لأسفل الصفحة واضغط <strong>Generate token</strong> وانسخ الرمز (يبدأ بـ <code>ghp_</code>).</li>
+            <li>الصقه في الحقل بالأسفل واضغط <strong>فحص الاتصال</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="alert" id="settingsAlert"></div>
+
+        <div class="field">
+          <label for="tokenInput">GitHub Personal Access Token</label>
+          <div class="input-group">
+            <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" type="button" onclick="toggleTokenVis()">إظهار</button>
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:0; margin-bottom:16px;">
+          <button class="btn btn-primary" id="verifyBtn" onclick="verifyToken()">فحص الاتصال وجلب المستودعات</button>
+        </div>
+
+        <div id="repoSection" style="display:none; border-top:1px solid var(--border); padding-top:16px;">
+          <div class="field">
+            <label for="repoSelect">اختر مستودع الريموت (أو أنشئ مستودع خاص جديد)</label>
+            <select id="repoSelect"></select>
+          </div>
+
+          <div class="action-row" style="margin-top:0;">
+            <button class="btn btn-ok" onclick="saveSelectedRepo()">حفظ واعتماد هذا المستودع</button>
+            <button class="btn btn-secondary" id="createRepoBtn" onclick="createPrivateRepo()">+ إنشاء مستودع خاص جديد (antigravity-remote-files)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile PWA Auto-Deploy Card -->
+      <div class="panel" id="deployPanel">
+        <h3 class="panel-title">تثبيت التطبيق على الجوال (iPhone / Android)</h3>
+        <p class="panel-desc">
+          بضغطة زر واحدة، ننشر واجهة التطبيق (بدون أي كلمات مرور أو توكن) على <strong>GitHub Pages</strong> الخاص بك، ويعطيك رابط HTTPS دائم تفتحه من جوالك وتضغط "إضافة إلى الشاشة الرئيسية".
+        </p>
+        <div class="alert" id="deployAlert"></div>
+        <button class="btn btn-primary" id="deployPwaBtn" onclick="deployMobilePwa()">نشر رابط تطبيق الجوال تلقائياً على GitHub Pages</button>
+        <div id="pwaUrlBox" style="display:none; margin-top:12px; padding:12px; background:var(--ok-soft); border:1px solid #A7F3D0; border-radius:var(--radius-md);">
+          <div style="font-weight:700; color:var(--ok); margin-bottom:4px;">رابط تطبيق الجوال جاهز:</div>
+          <a id="pwaUrlLink" href="#" target="_blank" rel="noopener" style="font-family:var(--font-mono); direction:ltr; display:block; word-break:break-all;"></a>
+          <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:6px;">ملاحظة: GitHub Pages يحتاج 30–60 ثانية أول مرة ليتفعل الرابط. بعدها افتحه من Safari (آيفون) أو Chrome (أندرويد) ← إضافة إلى الشاشة الرئيسية.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">الخطوة الأخيرة في Antigravity Remote</h3>
+        <p class="panel-desc" style="margin-bottom:0;">
+          افتح <a href="https://antigravity.google.com" target="_blank" rel="noopener">antigravity.google.com</a> ← أنشئ مشروع ريموت جديد (<strong>Create Project</strong>) ← اضغط <strong>Add Resource</strong> ← اختر <strong>GitHub</strong> ← اختر المستودع <code id="guideRepoName">antigravity-remote-files</code>. من بعدها أي ملف ترفعه هنا أو ترميه في مجلد <code>Inbox</code> على لابتوبك يصير جاهز فوراً للريموت!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="التنقل للجوال">
+    <button class="nav-btn active" data-tab="upload" onclick="switchTab('upload')">رفع ملفات</button>
+    <button class="nav-btn" data-tab="files" onclick="switchTab('files')">ملفات الريموت</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">الإعدادات</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'antigravity_remote_drop_cfg_v1';
+    const MAX_FILE_BYTES = 100 * 1024 * 1024; // 100 MB GitHub limit
+
+    let cfg = loadConfig();
+    let isLocalCompanion = false;
+    let selectedFolder = cfg.defaultFolder || 'inbox';
+    let uploadQueue = [];
+    let currentDir = '';
+    let verifiedUser = cfg.owner || '';
+
+    function loadConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveConfig(next) {
+      cfg = { ...cfg, ...next };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      updateHeaderStatus();
+      if (isLocalCompanion && cfg.token && cfg.owner && cfg.repo) {
+        fetch('/api/local/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token: cfg.token,
+            owner: cfg.owner,
+            repo: cfg.repo,
+            branch: cfg.branch || 'main'
+          })
+        }).catch(() => {});
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function showAlert(id, type, html) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `alert show ${type}`;
+      el.innerHTML = html;
+    }
+
+    function hideAlert(id) {
+      const el = document.getElementById(id);
+      if (el) el.className = 'alert';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      if (tab === 'files' && isConfigured()) {
+        loadFiles(currentDir);
+      }
+    }
+
+    function isConfigured() {
+      return Boolean(cfg.token && cfg.owner && cfg.repo);
+    }
+
+    function updateHeaderStatus() {
+      const pill = document.getElementById('connPill');
+      const txt = document.getElementById('connText');
+      const sub = document.getElementById('repoSubtitle');
+      const needAlert = document.getElementById('needSetupAlert');
+      const guideRepo = document.getElementById('guideRepoName');
+
+      if (isConfigured()) {
+        pill.className = 'conn-pill connected';
+        txt.textContent = 'متصل بالريموت';
+        sub.textContent = `${cfg.owner}/${cfg.repo}`;
+        needAlert.classList.remove('show');
+        if (guideRepo) guideRepo.textContent = cfg.repo;
+      } else {
+        pill.className = 'conn-pill disconnected';
+        txt.textContent = 'إعداد الربط';
+        sub.textContent = 'غير مربوط بمستودع بعد';
+        needAlert.classList.add('show');
+      }
+      if (cfg.token) {
+        document.getElementById('tokenInput').value = cfg.token;
+      }
+    }
+
+    function selectFolder(name, btn) {
+      selectedFolder = name;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('customFolder').value = '';
+      saveConfig({ defaultFolder: name });
+    }
+
+    function onCustomFolderInput(val) {
+      const clean = val.trim().replace(/^\/+|\/+$/g, '').replace(/[\\:*?"<>|]/g, '');
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      selectedFolder = clean || 'inbox';
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function extMeta(name) {
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      if (ext === 'pdf') return { label: 'PDF', cls: 'pdf' };
+      if (['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'md', 'txt'].includes(ext)) return { label: ext, cls: 'doc' };
+      if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) return { label: ext, cls: 'img' };
+      if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return { label: ext, cls: 'zip' };
+      return { label: ext || 'FILE', cls: '' };
+    }
+
+    function sanitizeFilename(name) {
+      return name.replace(/[\\/:*?"<>|]/g, '_').trim();
+    }
+
+    function encodePath(p) {
+      return p.split('/').map(seg => encodeURIComponent(seg)).join('/');
+    }
+
+    // Drag & drop + File input
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => addFilesToQueue(e.dataTransfer.files));
+    fileInput.addEventListener('change', (e) => {
+      addFilesToQueue(e.target.files);
+      fileInput.value = '';
+    });
+
+    function addFilesToQueue(fileList) {
+      if (!fileList || !fileList.length) return;
+      document.getElementById('handoffBox').classList.remove('show');
+      for (const file of fileList) {
+        const tooBig = file.size > MAX_FILE_BYTES;
+        uploadQueue.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          status: tooBig ? 'error' : 'pending',
+          progress: 0,
+          message: tooBig ? 'حجم الملف يتجاوز حد GitHub (100 MB)' : 'جاهز للرفع',
+          remotePath: ''
+        });
+      }
+      renderQueue();
+    }
+
+    function clearQueue() {
+      uploadQueue = [];
+      document.getElementById('handoffBox').classList.remove('show');
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const container = document.getElementById('queueList');
+      const actions = document.getElementById('uploadActions');
+      if (!uploadQueue.length) {
+        container.innerHTML = '';
+        actions.style.display = 'none';
+        return;
+      }
+      actions.style.display = 'flex';
+      container.innerHTML = uploadQueue.map(item => {
+        const badge = extMeta(item.file.name);
+        const barCls = item.status === 'done' ? 'done' : (item.status === 'error' ? 'error' : '');
+        const stCls = item.status === 'done' ? 'done' : (item.status === 'error' ? 'error' : '');
+        return `
+          <div class="q-item" id="q-${item.id}">
+            <div class="q-head">
+              <div class="q-name">
+                <span class="ext-badge ${badge.cls}">${badge.label}</span>
+                <span>${escapeHtml(item.file.name)}</span>
+              </div>
+              <span class="q-meta">${formatSize(item.file.size)}</span>
+            </div>
+            <div class="q-bar-wrap">
+              <div class="q-bar ${barCls}" style="width:${item.progress}%"></div>
+            </div>
+            <div class="q-status ${stCls}">
+              <span>${escapeHtml(item.message)}</span>
+              <span style="font-family:var(--font-mono); direction:ltr;">${item.progress}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateQueueItem(item) {
+      const el = document.getElementById(`q-${item.id}`);
+      if (!el) return;
+      const bar = el.querySelector('.q-bar');
+      const st = el.querySelector('.q-status');
+      bar.style.width = `${item.progress}%`;
+      bar.className = `q-bar ${item.status === 'done' ? 'done' : (item.status === 'error' ? 'error' : '')}`;
+      st.className = `q-status ${item.status === 'done' ? 'done' : (item.status === 'error' ? 'error' : '')}`;
+      st.children[0].textContent = item.message;
+      st.children[1].textContent = `${item.progress}%`;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = () => reject(new Error('تعذّرت قراءة الملف'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function ghFetch(path, options = {}) {
+      const res = await fetch(`https://api.github.com${path}`, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${cfg.token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(options.headers || {})
+        }
+      });
+      return res;
+    }
+
+    async function getExistingShasInDir(dirPath) {
+      const map = {};
+      const urlPath = dirPath
+        ? `/repos/${cfg.owner}/${cfg.repo}/contents/${encodePath(dirPath)}`
+        : `/repos/${cfg.owner}/${cfg.repo}/contents`;
+      try {
+        const res = await ghFetch(urlPath);
+        if (!res.ok) return map;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          for (const entry of data) {
+            if (entry.type === 'file') map[entry.name] = entry.sha;
+          }
+        }
+      } catch {}
+      return map;
+    }
+
+    function uploadFileXHR(remotePath, base64Content, existingSha, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodePath(remotePath)}`;
+        xhr.open('PUT', url, true);
+        xhr.setRequestHeader('Authorization', `Bearer ${cfg.token}`);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('X-GitHub-Api-Version', '2022-11-28');
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && onProgress) {
+            const pct = Math.min(96, Math.round((e.loaded / e.total) * 90) + 6);
+            onProgress(pct);
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(JSON.parse(xhr.responseText));
+          } else {
+            let msg = `خطأ ${xhr.status}`;
+            try {
+              const errJson = JSON.parse(xhr.responseText);
+              if (errJson.message) msg = errJson.message;
+            } catch {}
+            reject(new Error(msg));
+          }
+        };
+        xhr.onerror = () => reject(new Error('انقطع الاتصال بالشبكة أثناء الرفع'));
+
+        const body = {
+          message: `Upload ${remotePath} via Remote Drop`,
+          content: base64Content,
+          branch: cfg.branch || 'main'
+        };
+        if (existingSha) body.sha = existingSha;
+        xhr.send(JSON.stringify(body));
+      });
+    }
+
+    async function startUpload() {
+      if (!isConfigured()) {
+        showToast('اربط حساب GitHub أولاً من الإعدادات');
+        switchTab('settings');
+        return;
+      }
+
+      const btn = document.getElementById('startUploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الرفع...';
+
+      const folder = selectedFolder.replace(/^\/+|\/+$/g, '');
+      const existingShas = await getExistingShasInDir(folder);
+      const uploadedPaths = [];
+
+      for (const item of uploadQueue) {
+        if (item.status === 'done' || item.status === 'error') continue;
+        const cleanName = sanitizeFilename(item.file.name);
+        const remotePath = folder ? `${folder}/${cleanName}` : cleanName;
+
+        try {
+          item.status = 'uploading';
+          item.progress = 5;
+          item.message = 'جاري تجهيز الملف...';
+          updateQueueItem(item);
+
+          const b64 = await fileToBase64(item.file);
+          item.message = 'جاري الرفع إلى GitHub...';
+          updateQueueItem(item);
+
+          const res = await uploadFileXHR(remotePath, b64, existingShas[cleanName], (pct) => {
+            item.progress = pct;
+            updateQueueItem(item);
+          });
+
+          if (res?.content?.sha) existingShas[cleanName] = res.content.sha;
+          item.status = 'done';
+          item.progress = 100;
+          item.remotePath = remotePath;
+          item.message = `تم الرفع إلى ${remotePath}`;
+          updateQueueItem(item);
+          uploadedPaths.push(remotePath);
+        } catch (err) {
+          item.status = 'error';
+          item.message = `فشل الرفع: ${err.message}`;
+          updateQueueItem(item);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'رفع الملفات المحددة الآن';
+
+      if (uploadedPaths.length) {
+        const listText = uploadedPaths.map(p => `- ${p}`).join('\n');
+        const promptText = `رفعت الملفات التالية في المستودع:\n${listText}\n\nاطّلع عليها وابدأ الشغل المطلوب.`;
+        document.getElementById('handoffPrompt').textContent = promptText;
+        document.getElementById('handoffBox').classList.add('show');
+        showToast(`تم رفع ${uploadedPaths.length} ملف بنجاح`);
+      }
+    }
+
+    function copyHandoffPrompt() {
+      const txt = document.getElementById('handoffPrompt').textContent;
+      navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ الرسالة — الصقها في Antigravity'));
+    }
+
+    // Explorer
+    async function loadFiles(dirPath = '') {
+      currentDir = dirPath;
+      renderBreadcrumbs(dirPath);
+      hideAlert('filesErr');
+      const container = document.getElementById('filesContainer');
+      if (!isConfigured()) {
+        container.innerHTML = '<div class="empty-state">اربط حساب GitHub أولاً من تبويب الإعدادات.</div>';
+        return;
+      }
+      container.innerHTML = '<div class="empty-state">جاري تحميل قائمة الملفات...</div>';
+
+      try {
+        const path = dirPath
+          ? `/repos/${cfg.owner}/${cfg.repo}/contents/${encodePath(dirPath)}`
+          : `/repos/${cfg.owner}/${cfg.repo}/contents`;
+        const res = await ghFetch(path);
+        if (res.status === 404) {
+          container.innerHTML = '<div class="empty-state">هذا المجلد فارغ حالياً.</div>';
+          return;
+        }
+        if (!res.ok) throw new Error(`تعذّر جلب الملفات (${res.status})`);
+        const items = await res.json();
+        if (!Array.isArray(items) || !items.length) {
+          container.innerHTML = '<div class="empty-state">لا توجد ملفات هنا بعد.</div>';
+          return;
+        }
+
+        items.sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+
+        container.innerHTML = `<div class="file-list">${items.map(item => {
+          if (item.type === 'dir') {
+            return `
+              <div class="file-row">
+                <div class="file-info" onclick="loadFiles('${escapeAttr(item.path)}')">
+                  <span class="ext-badge doc">مجلد</span>
+                  <span class="file-name">${escapeHtml(item.name)}</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="loadFiles('${escapeAttr(item.path)}')">فتح</button>
+              </div>
+            `;
+          }
+          const b = extMeta(item.name);
+          return `
+            <div class="file-row">
+              <div class="file-info" onclick="downloadRemoteFile('${escapeAttr(item.sha)}', '${escapeAttr(item.name)}')">
+                <span class="ext-badge ${b.cls}">${b.label}</span>
+                <span class="file-name">${escapeHtml(item.name)}</span>
+              </div>
+              <span class="file-size">${formatSize(item.size || 0)}</span>
+              <div class="file-btns">
+                <button class="btn btn-secondary btn-sm" onclick="downloadRemoteFile('${escapeAttr(item.sha)}', '${escapeAttr(item.name)}')">تحميل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteRemoteFile('${escapeAttr(item.path)}', '${escapeAttr(item.sha)}', '${escapeAttr(item.name)}')">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      } catch (err) {
+        showAlert('filesErr', 'err', escapeHtml(err.message));
+        container.innerHTML = '';
+      }
+    }
+
+    function renderBreadcrumbs(dirPath) {
+      const bc = document.getElementById('breadcrumbs');
+      const parts = dirPath ? dirPath.split('/') : [];
+      let html = `<button class="crumb" onclick="loadFiles('')">${escapeHtml(cfg.repo || 'root')}</button>`;
+      let acc = '';
+      for (const p of parts) {
+        acc = acc ? `${acc}/${p}` : p;
+        html += `<span>/</span><button class="crumb" onclick="loadFiles('${escapeAttr(acc)}')">${escapeHtml(p)}</button>`;
+      }
+      bc.innerHTML = html;
+    }
+
+    async function downloadRemoteFile(sha, filename) {
+      showToast(`جاري تحميل ${filename}...`);
+      try {
+        const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${sha}`, {
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github.raw+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          }
+        });
+        if (!res.ok) throw new Error(`فشل التحميل (${res.status})`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (err) {
+        showToast(`خطأ في التحميل: ${err.message}`);
+      }
+    }
+
+    async function deleteRemoteFile(path, sha, name) {
+      if (!confirm(`متأكد تبي تحذف "${name}" من مستودع الريموت؟`)) return;
+      try {
+        const res = await ghFetch(`/repos/${cfg.owner}/${cfg.repo}/contents/${encodePath(path)}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Delete ${path} via Remote Drop`,
+            sha,
+            branch: cfg.branch || 'main'
+          })
+        });
+        if (!res.ok) throw new Error(`تعذّر الحذف (${res.status})`);
+        showToast(`تم حذف ${name}`);
+        loadFiles(currentDir);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // Settings & Auth
+    function toggleTokenVis() {
+      const inp = document.getElementById('tokenInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function verifyToken() {
+      const token = document.getElementById('tokenInput').value.trim();
+      if (!token) {
+        showAlert('settingsAlert', 'err', 'الرجاء لصق GitHub Token أولاً.');
+        return;
+      }
+      const btn = document.getElementById('verifyBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الفحص...';
+      hideAlert('settingsAlert');
+
+      try {
+        cfg.token = token;
+        const uRes = await ghFetch('/user');
+        if (!uRes.ok) throw new Error('الـ Token غير صحيح أو منتهي الصلاحية.');
+        const user = await uRes.json();
+        verifiedUser = user.login;
+
+        const rRes = await ghFetch('/user/repos?per_page=100&sort=updated&affiliation=owner');
+        const repos = rRes.ok ? await rRes.json() : [];
+
+        const sel = document.getElementById('repoSelect');
+        sel.innerHTML = repos.map(r =>
+          `<option value="${escapeAttr(r.name)}" data-branch="${escapeAttr(r.default_branch || 'main')}" ${r.name === cfg.repo ? 'selected' : ''}>${escapeHtml(r.name)} ${r.private ? '(خاص)' : '(عام)'}</option>`
+        ).join('');
+
+        document.getElementById('repoSection').style.display = 'block';
+        saveConfig({ token, owner: verifiedUser });
+        showAlert('settingsAlert', 'ok', `تم الاتصال بنجاح بحساب <strong>${escapeHtml(verifiedUser)}</strong>. اختر المستودع أو أنشئ مستودعاً خاصاً جديداً.`);
+      } catch (err) {
+        showAlert('settingsAlert', 'err', escapeHtml(err.message));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'فحص الاتصال وجلب المستودعات';
+      }
+    }
+
+    function saveSelectedRepo() {
+      const sel = document.getElementById('repoSelect');
+      if (!sel.value) {
+        showAlert('settingsAlert', 'warn', 'أنشئ مستودعاً جديداً أو اختر مستودعاً من القائمة.');
+        return;
+      }
+      const opt = sel.options[sel.selectedIndex];
+      const branch = opt?.dataset?.branch || 'main';
+      saveConfig({ owner: verifiedUser, repo: sel.value, branch });
+      showAlert('settingsAlert', 'ok', `تم الربط بنجاح مع المستودع <strong>${escapeHtml(verifiedUser)}/${escapeHtml(sel.value)}</strong>!`);
+      showToast('تم حفظ الإعدادات بنجاح');
+    }
+
+    async function createPrivateRepo() {
+      if (!cfg.token || !verifiedUser) {
+        showAlert('settingsAlert', 'err', 'اضغط "فحص الاتصال" أولاً.');
+        return;
+      }
+      const btn = document.getElementById('createRepoBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري إنشاء المستودع...';
+
+      try {
+        const repoName = 'antigravity-remote-files';
+        const res = await ghFetch('/user/repos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: repoName,
+            description: 'Private workspace & fast file drop for Antigravity Remote Agents',
+            private: true,
+            auto_init: true
+          })
+        });
+        if (res.status === 422) {
+          // Already exists — select it!
+          saveConfig({ owner: verifiedUser, repo: repoName, branch: 'main' });
+          await verifyToken();
+          showAlert('settingsAlert', 'ok', `المستودع <strong>${repoName}</strong> موجود مسبقاً وتم ربطه بنجاح!`);
+        } else if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `تعذّر إنشاء المستودع (${res.status})`);
+        } else {
+          const created = await res.json();
+          saveConfig({ owner: verifiedUser, repo: created.name, branch: created.default_branch || 'main' });
+          await verifyToken();
+          showAlert('settingsAlert', 'ok', `تم إنشاء المستودع الخاص <strong>${escapeHtml(created.full_name)}</strong> وربطه بنجاح!`);
+          showToast('تم إنشاء مستودع الريموت بنجاح');
+        }
+      } catch (err) {
+        showAlert('settingsAlert', 'err', escapeHtml(err.message));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ إنشاء مستودع خاص جديد (antigravity-remote-files)';
+      }
+    }
+
+    async function deployMobilePwa() {
+      if (!cfg.token || !verifiedUser) {
+        showAlert('deployAlert', 'err', 'اربط حساب GitHub (Token) أولاً بالأعلى.');
+        return;
+      }
+      const btn = document.getElementById('deployPwaBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري النشر على GitHub Pages...';
+      hideAlert('deployAlert');
+
+      try {
+        if (isLocalCompanion) {
+          const res = await fetch('/api/local/deploy-pwa', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: cfg.token, owner: verifiedUser })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'فشل النشر');
+          const box = document.getElementById('pwaUrlBox');
+          const link = document.getElementById('pwaUrlLink');
+          link.href = data.url;
+          link.textContent = data.url;
+          box.style.display = 'block';
+          showToast('تم نشر تطبيق الجوال بنجاح!');
+        } else {
+          showAlert('deployAlert', 'info', 'أنت تستخدم التطبيق بالفعل من الويب! لتثبيته على جوالك: اضغط زر المشاركة في المتصفح ← إضافة إلى الشاشة الرئيسية.');
+        }
+      } catch (err) {
+        showAlert('deployAlert', 'err', escapeHtml(err.message));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'نشر رابط تطبيق الجوال تلقائياً على GitHub Pages';
+      }
+    }
+
+    // Local Companion Detection & Helpers
+    async function detectLocalCompanion() {
+      try {
+        const res = await fetch('/api/local/status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.local) {
+          isLocalCompanion = true;
+          document.getElementById('localBar').classList.add('show');
+          document.getElementById('localInboxPath').textContent = data.inbox_dir || 'Inbox/';
+          if (data.config && data.config.token && !cfg.token) {
+            saveConfig(data.config);
+            verifiedUser = data.config.owner || '';
+          }
+          if (data.pwa_url) {
+            const box = document.getElementById('pwaUrlBox');
+            const link = document.getElementById('pwaUrlLink');
+            link.href = data.pwa_url;
+            link.textContent = data.pwa_url;
+            box.style.display = 'block';
+          }
+        }
+      } catch {}
+    }
+
+    async function openLocalFolder(which) {
+      await fetch(`/api/local/open-folder?which=${which}`, { method: 'POST' }).catch(() => {});
+    }
+
+    async function triggerLocalPull() {
+      showToast('جاري سحب الملفات الجديدة من الريموت...');
+      try {
+        const res = await fetch('/api/local/pull-now', { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message || 'تم التحديث');
+      } catch {
+        showToast('تعذّر الاتصال بخدمة المزامنة المحلية');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // Init
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    updateHeaderStatus();
+    detectLocalCompanion();
+  </script>
+</body>
+</html>
